@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Compass Rheostat — Cartography &amp; Rhythm Puzzle</title>
+  <link rel="icon" type="image/svg+xml" href="assets/compass-rose.svg" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="app">
+    <!-- Top Nautical HUD Bar -->
+    <header id="hud-bar" class="hud-bar" aria-label="Game Status">
+      <div class="hud-brand">
+        <img src="assets/compass-rose.svg" alt="" class="hud-emblem" />
+        <div>
+          <h1 class="hud-title">Compass Rheostat</h1>
+          <span id="hud-level-name" class="hud-subtitle">Level 1 — Basic Navigation</span>
+        </div>
+      </div>
+
+      <div class="hud-metrics">
+        <div class="metric-card">
+          <span class="metric-label">Level</span>
+          <span id="hud-level" class="metric-value">1 / 5</span>
+        </div>
+        <div class="metric-card">
+          <span class="metric-label">Cargo</span>
+          <span id="hud-cargo" class="metric-value">0 / 10</span>
+        </div>
+        <div class="metric-card">
+          <span class="metric-label">Score</span>
+          <span id="hud-score" class="metric-value">0</span>
+        </div>
+        <div class="metric-card">
+          <span class="metric-label">Timer</span>
+          <span id="hud-timer" class="metric-value">01:15</span>
+        </div>
+        <div class="metric-card">
+          <span class="metric-label">Temperature</span>
+          <span id="hud-temp" class="metric-value temp-stable">20°C · Stable</span>
+        </div>
+        <div class="metric-card">
+          <span class="metric-label">Integrity</span>
+          <span id="hud-integrity" class="metric-value" aria-label="Hull Integrity">♥♥♥</span>
+        </div>
+        <div class="metric-card metric-status">
+          <span class="metric-label">Status</span>
+          <span id="hud-status" class="metric-value status-standby">Menu</span>
+        </div>
+      </div>
+
+      <div class="hud-actions">
+        <button id="btn-pause" class="btn btn-icon" type="button" title="Pause / Resume (P)" disabled>Pause</button>
+        <button id="btn-restart-hud" class="btn btn-icon" type="button" title="Restart Level (R)" disabled>Restart</button>
+        <button id="btn-mute" class="btn btn-icon" type="button" title="Mute / Unmute Audio (M)">Sound: On</button>
+        <button id="btn-menu-hud" class="btn btn-icon" type="button" title="Main Menu">Menu</button>
+      </div>
+    </header>
+
+    <!-- Main Stage Container -->
+    <main id="stage-container">
+      <canvas id="game-canvas" width="1200" height="700" aria-label="Compass Rheostat Game Board"></canvas>
+
+      <!-- Live Level Instruction Ticker (during gameplay) -->
+      <div id="live-tip-bar" class="live-tip-bar hidden" aria-live="polite">
+        <span id="live-tip-text"></span>
+      </div>
+
+      <!-- SCREEN: Main Menu -->
+      <section id="screen-menu" class="overlay-screen" aria-labelledby="menu-heading">
+        <div class="parchment-panel menu-panel">
+          <div class="menu-crest">
+            <img src="assets/compass-rose.svg" alt="Compass Rose" class="menu-compass-img" />
+          </div>
+          <p class="eyebrow">Maritime Cartography &amp; Rhythm</p>
+          <h2 id="menu-heading" class="display-title">COMPASS RHEOSTAT</h2>
+          <p class="menu-tagline">
+            Regulate brass shipping conveyors with your magnetic compass rheostat, ride the chronometer beat,
+            and survive thermal shifts &amp; declination storms.
+          </p>
+
+          <div class="menu-progress-pill">
+            <span>Unlocked Expeditions: <strong id="menu-unlocked-count">1 / 5</strong></span>
+            <span class="divider-dot">•</span>
+            <span>Best Campaign Score: <strong id="menu-best-score">0</strong></span>
+          </div>
+
+          <div class="menu-buttons">
+            <button id="btn-play" class="btn btn-primary btn-lg" type="button">Play Expedition</button>
+            <button id="btn-level-select" class="btn btn-secondary" type="button">Level Selection</button>
+            <button id="btn-instructions" class="btn btn-secondary" type="button">Instructions</button>
+            <button id="btn-menu-mute" class="btn btn-ghost" type="button">Sound: On</button>
+          </div>
+
+          <div class="menu-controls-mini">
+            <span><kbd>A</kbd><kbd>D</kbd> / <kbd>←</kbd><kbd>→</kbd> Compass Bearing</span>
+            <span><kbd>W</kbd><kbd>S</kbd> / <kbd>↑</kbd><kbd>↓</kbd> Master Speed</span>
+            <span><kbd>Space</kbd> Beat Sync Pulse</span>
+            <span><kbd>P</kbd> Pause</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- SCREEN: Level Selection -->
+      <section id="screen-levels" class="overlay-screen hidden" aria-labelledby="levels-heading">
+        <div class="parchment-panel wide-panel">
+          <div class="panel-header">
+            <div>
+              <p class="eyebrow">Charted Waters</p>
+              <h2 id="levels-heading" class="panel-title">Select Expedition Level</h2>
+            </div>
+            <button id="btn-levels-back" class="btn btn-ghost" type="button">Back to Menu</button>
+          </div>
+
+          <div id="level-grid" class="level-grid"></div>
+
+          <div class="panel-footer">
+            <button id="btn-reset-progress" class="btn btn-danger-outline" type="button">Reset Saved Progress</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- SCREEN: Instructions -->
+      <section id="screen-instructions" class="overlay-screen hidden" aria-labelledby="instructions-heading">
+        <div class="parchment-panel wide-panel">
+          <div class="panel-header">
+            <div>
+              <p class="eyebrow">Navigator's Manual</p>
+              <h2 id="instructions-heading" class="panel-title">How to Operate the Compass Rheostat</h2>
+            </div>
+            <button id="btn-instructions-back" class="btn btn-ghost" type="button">Back to Menu</button>
+          </div>
+
+          <div class="instructions-grid">
+            <article class="manual-card">
+              <h3>1. Steering Conveyor Speeds</h3>
+              <p>Cargo travels from West to East along brass conveyor belts and merges into a single <strong>Harbor Lock</strong>. If two crates overlap in the lock or on the same belt, they collide and damage integrity.</p>
+              <ul>
+                <li><kbd>A</kbd> / <kbd>←</kbd> — Steer Rheostat West/North (speeds <strong>North Belt</strong>, slows <strong>South Belt</strong>)</li>
+                <li><kbd>D</kbd> / <kbd>→</kbd> — Steer Rheostat East/South (speeds <strong>South Belt</strong>, slows <strong>North Belt</strong>)</li>
+                <li><kbd>W</kbd> / <kbd>↑</kbd> and <kbd>S</kbd> / <kbd>↓</kbd> — Adjust <strong>Master Throttle</strong> (Slow to Overdrive)</li>
+              </ul>
+            </article>
+
+            <article class="manual-card">
+              <h3>2. Chronometer Beat Sync</h3>
+              <p>A golden ring pulses on the Compass at the level's tempo. Pressing <kbd>Space</kbd> on the beat triggers a <strong>Sync Wave</strong>:</p>
+              <ul>
+                <li>Builds your <strong>Rhythm Combo</strong> (up to <strong>×4</strong>) for bonus score.</li>
+                <li>Vents thermal extremes &amp; dampens magnetic storm interference for a beat.</li>
+                <li>Steady alignment with the <strong>Golden Bearing Arc</strong> multiplies delivery points.</li>
+              </ul>
+            </article>
+
+            <article class="manual-card">
+              <h3>3. Environmental Hazards</h3>
+              <ul>
+                <li><strong>Thermal Expansion (Hot &gt; 45°C):</strong> Cargo swells larger and belts speed up—keep wider gaps!</li>
+                <li><strong>Thermal Contraction (Cold &lt; 10°C):</strong> Belts turn sluggish and respond slower.</li>
+                <li><strong>Magnetic Declination Storms:</strong> The cyan Magnetic Needle deflects off course and pulls belt balance with it. Counter-steer with <kbd>A</kbd>/<kbd>D</kbd> to hold your True Bearing!</li>
+              </ul>
+            </article>
+
+            <article class="manual-card">
+              <h3>4. Cargo &amp; Shortcuts</h3>
+              <ul>
+                <li><strong>Standard Crate:</strong> Balanced speed (1.0×).</li>
+                <li><strong>Express Dispatch:</strong> Fast wax-sealed parcel (1.25×)—watch out for rear-end overtakes!</li>
+                <li><strong>Astrolabe Chest:</strong> Heavy brass cargo (0.8×) worth extra points.</li>
+                <li>Shortcuts: <kbd>P</kbd> Pause, <kbd>R</kbd> Quick Restart, <kbd>M</kbd> Mute Audio.</li>
+              </ul>
+            </article>
+          </div>
+
+          <div class="panel-footer">
+            <button id="btn-instructions-play" class="btn btn-primary" type="button">Launch Current Level</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- SCREEN: Level Briefing (before voyage starts) -->
+      <section id="screen-briefing" class="overlay-screen hidden" aria-labelledby="briefing-title">
+        <div class="parchment-panel modal-panel">
+          <p id="briefing-eyebrow" class="eyebrow">Level 1 Briefing</p>
+          <h2 id="briefing-title" class="panel-title">Basic Navigation</h2>
+          <p id="briefing-desc" class="modal-body-text"></p>
+          <div id="briefing-tags" class="briefing-tags"></div>
+          <div class="briefing-tip-box">
+            <strong>Navigator's Tip:</strong>
+            <span id="briefing-tip"></span>
+          </div>
+          <div class="modal-actions">
+            <button id="btn-briefing-start" class="btn btn-primary btn-lg" type="button">Set Sail (Enter / Space)</button>
+            <button id="btn-briefing-levels" class="btn btn-secondary" type="button">Level Select</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- SCREEN: Pause Menu -->
+      <section id="screen-pause" class="overlay-screen hidden" aria-labelledby="pause-heading">
+        <div class="parchment-panel modal-panel">
+          <p class="eyebrow">Chronometer Halted</p>
+          <h2 id="pause-heading" class="panel-title">Voyage Paused</h2>
+          <p id="pause-level-hint" class="modal-body-text"></p>
+          <div class="modal-actions vertical-actions">
+            <button id="btn-resume" class="btn btn-primary btn-lg" type="button">Resume Voyage (P)</button>
+            <button id="btn-pause-restart" class="btn btn-secondary" type="button">Restart Level (R)</button>
+            <button id="btn-pause-levels" class="btn btn-secondary" type="button">Level Selection</button>
+            <button id="btn-pause-menu" class="btn btn-ghost" type="button">Main Menu</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- SCREEN: Level Complete -->
+      <section id="screen-complete" class="overlay-screen hidden" aria-labelledby="complete-heading">
+        <div class="parchment-panel modal-panel">
+          <p class="eyebrow">Harbor Manifest Fulfilled</p>
+          <h2 id="complete-heading" class="panel-title">Level Complete!</h2>
+          <div id="complete-stats" class="stats-summary"></div>
+          <div class="modal-actions">
+            <button id="btn-next-level" class="btn btn-primary btn-lg" type="button">Next Expedition</button>
+            <button id="btn-complete-restart" class="btn btn-secondary" type="button">Replay Level</button>
+            <button id="btn-complete-levels" class="btn btn-secondary" type="button">Level Select</button>
+            <button id="btn-complete-menu" class="btn btn-ghost" type="button">Main Menu</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- SCREEN: Game Over -->
+      <section id="screen-gameover" class="overlay-screen hidden" aria-labelledby="gameover-heading">
+        <div class="parchment-panel modal-panel danger-panel">
+          <p class="eyebrow">Expedition Lost</p>
+          <h2 id="gameover-heading" class="panel-title">Voyage Failed</h2>
+          <p id="gameover-reason" class="modal-body-text"></p>
+          <div id="gameover-stats" class="stats-summary"></div>
+          <div class="modal-actions">
+            <button id="btn-gameover-restart" class="btn btn-primary btn-lg" type="button">Restart Level (R)</button>
+            <button id="btn-gameover-levels" class="btn btn-secondary" type="button">Level Select</button>
+            <button id="btn-gameover-menu" class="btn btn-ghost" type="button">Main Menu</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- SCREEN: Campaign Victory -->
+      <section id="screen-victory" class="overlay-screen hidden" aria-labelledby="victory-heading">
+        <div class="parchment-panel modal-panel victory-panel">
+          <div class="menu-crest">
+            <img src="assets/compass-rose.svg" alt="Master Cartographer Crest" class="menu-compass-img" />
+          </div>
+          <p class="eyebrow">All Five Waters Charted</p>
+          <h2 id="victory-heading" class="display-title">MASTER CARTOGRAPHER</h2>
+          <p class="modal-body-text">
+            You commanded the Compass Rheostat through thermal extremes, magnetic declination storms, and relentless multi-lane cargo waves!
+          </p>
+          <div id="victory-stats" class="stats-summary"></div>
+          <div class="modal-actions">
+            <button id="btn-victory-replay" class="btn btn-primary btn-lg" type="button">Replay Master Level</button>
+            <button id="btn-victory-levels" class="btn btn-secondary" type="button">Level Select</button>
+            <button id="btn-victory-menu" class="btn btn-ghost" type="button">Main Menu</button>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
